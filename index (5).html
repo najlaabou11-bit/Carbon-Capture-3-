@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ALGACEM Intelligence Platform — Ciments du Maroc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1D9E75; --green-light: #E1F5EE; --green-mid: #5DCAA5; --green-dark: #085041;
+    --amber: #BA7517; --amber-light: #FAEEDA; --amber-mid: #EF9F27;
+    --blue: #185FA5; --blue-light: #E6F1FB; --blue-mid: #378ADD;
+    --red: #A32D2D; --red-light: #FCEBEB;
+    --gray-bg: #F5F4F0; --gray-card: #FFFFFF;
+    --gray-border: rgba(0,0,0,0.10);
+    --gray-text: #5F5E5A; --gray-muted: #888780;
+    --text-primary: #2C2C2A;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --font-body: 'Syne', sans-serif;
+    --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --gray-bg: #1a1a18; --gray-card: #242422;
+      --gray-border: rgba(255,255,255,0.09);
+      --gray-text: #9c9a92; --gray-muted: #6b6a64;
+      --text-primary: #e8e6de;
+    }
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--gray-bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 20px 28px 40px;
+  }
+
+  #app { max-width: 100%; margin: 0 auto; }
+
+  /* TOP BAR */
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 18px;
+    background: var(--gray-card);
+    border: 0.5px solid var(--gray-border);
+    border-radius: var(--radius-xl);
+    margin-bottom: 16px;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-dot {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--green);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-dot svg { width: 20px; height: 20px; }
+  .logo-name { font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: 0.02em; }
+  .logo-sub { font-size: 11px; color: var(--gray-text); margin-top: 1px; }
+  .top-right { display: flex; align-items: center; gap: 16px; }
+  .status-pill { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gray-text); }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; flex-shrink:0; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.55;transform:scale(1.2)} }
+  #clock { font-family: var(--font-mono); font-size: 11px; color: var(--gray-muted); }
+
+  /* TABS */
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab {
+    flex: 1; min-width: 120px; padding: 10px 8px; text-align: center;
+    font-size: 13px; font-weight: 500; font-family: var(--font-display);
+    border: 0.5px solid var(--gray-border); border-radius: var(--radius-md);
+    background: var(--gray-card); color: var(--gray-text);
+    cursor: pointer; transition: all .15s; white-space: nowrap;
+  }
+  .tab:hover { background: var(--gray-bg); }
+  .tab.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+  /* GRIDS */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-bottom: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-bottom: 14px; }
+  @media(max-width:700px) {
+    .grid-4 { grid-template-columns: repeat(2,1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: repeat(2,1fr); }
+  }
+  @media(max-width:420px) {
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--gray-card); border: 0.5px solid var(--gray-border);
+    border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.10em; color: var(--gray-muted); margin-bottom: 12px;
+  }
+
+  /* METRIC CARDS */
+  .metric-card {
+    background: var(--gray-bg); border: 0.5px solid var(--gray-border);
+    border-radius: var(--radius-md); padding: 14px;
+  }
+  .metric-label { font-size: 11px; color: var(--gray-text); margin-bottom: 5px; }
+  .metric-value { font-family: var(--font-mono); font-size: 24px; font-weight: 500; line-height: 1; }
+  .metric-unit { font-size: 11px; color: var(--gray-muted); margin-top: 4px; }
+  .metric-delta { font-size: 11px; margin-top: 5px; }
+  .delta-up { color: var(--green); }
+  .delta-warn { color: var(--amber); }
+
+  /* SENSOR ROWS */
+  .sensor-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 0; border-bottom: 0.5px solid var(--gray-border);
+  }
+  .sensor-row:last-child { border-bottom: none; }
+  .sensor-name { font-size: 13px; flex: 1.2; min-width: 110px; }
+  .sensor-val { font-family: var(--font-mono); font-size: 13px; font-weight: 500; flex: 0.9; text-align: right; }
+  .sensor-bar-wrap { flex: 2; background: var(--gray-bg); border-radius: 3px; height: 6px; overflow: hidden; }
+  .sensor-bar { height: 100%; border-radius: 3px; transition: width .8s ease; }
+  .sensor-status { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; white-space: nowrap; }
+  .status-ok { background: var(--green-light); color: var(--green-dark); }
+  .status-warn { background: var(--amber-light); color: var(--amber); }
+  .status-alert { background: var(--red-light); color: var(--red); }
+
+  /* RECOMMENDATION CARDS */
+  .rec-card {
+    border-left: 3px solid var(--green); padding: 10px 12px;
+    background: var(--gray-bg); border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    margin-bottom: 8px;
+  }
+  .rec-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .rec-body { font-size: 12px; color: var(--gray-text); line-height: 1.55; }
+  .rec-urgency {
+    font-size: 10px; font-weight: 600; padding: 2px 8px;
+    border-radius: 10px; display: inline-block; margin-top: 6px;
+  }
+
+  /* ALERT BARS */
+  .alert-bar {
+    padding: 9px 12px; border-radius: var(--radius-md);
+    font-size: 12px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .alert-info { background: var(--blue-light); color: var(--blue); border: 0.5px solid var(--blue-mid); }
+  .alert-warn { background: var(--amber-light); color: var(--amber); border: 0.5px solid var(--amber-mid); }
+
+  /* PROGRESS BARS */
+  .prog-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .prog-label { font-size: 12px; flex: 1.5; color: var(--gray-text); }
+  .prog-bar-bg { flex: 3; height: 8px; background: var(--gray-bg); border-radius: 4px; overflow: hidden; }
+  .prog-bar { height: 100%; border-radius: 4px; transition: width 1s ease; }
+  .prog-val { font-family: var(--font-mono); font-size: 11px; width: 48px; text-align: right; }
+
+  /* CHARTS */
+  .chart-wrap { position: relative; width: 100%; }
+
+  /* SIMULATOR */
+  .slider-row { margin-bottom: 14px; }
+  .slider-row label {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--gray-text); margin-bottom: 5px;
+  }
+  .slider-row label span:last-child {
+    font-family: var(--font-mono); font-weight: 500; color: var(--text-primary);
+  }
+  .slider-row input[type=range] {
+    width: 100%; accent-color: var(--green); cursor: pointer;
+  }
+  .scenario-output {
+    background: var(--gray-bg); border: 0.5px solid var(--gray-border);
+    border-radius: var(--radius-md); padding: 16px; margin-top: 12px;
+  }
+  .scen-section-title {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--gray-muted); margin-bottom: 12px;
+  }
+  .scen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .scen-item-label { font-size: 11px; color: var(--gray-text); margin-bottom: 3px; }
+  .scen-item-val { font-family: var(--font-mono); font-size: 16px; font-weight: 500; }
+  .scen-highlight { color: var(--green); }
+  .scen-divider {
+    margin: 14px 0; border: none;
+    border-top: 0.5px solid var(--gray-border);
+  }
+
+  /* CO2 COUNTER */
+  .co2-counter { font-family: var(--font-mono); font-size: 28px; font-weight: 500; color: var(--green); }
+  .co2-label { font-size: 11px; color: var(--gray-text); margin-top: 4px; }
+
+  /* DATA TABLE */
+  table.data-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+  table.data-table th {
+    font-size: 10px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--gray-muted); padding: 4px 8px;
+    border-bottom: 0.5px solid var(--gray-border); text-align: left; font-weight: 600;
+  }
+  table.data-table td { padding: 8px 8px; border-bottom: 0.5px solid var(--gray-border); }
+  table.data-table tr:last-child td { border-bottom: none; }
+
+  /* TABS CONTENT */
+  #tab-content > div { display: none; }
+  #tab-content > div.visible { display: block; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center; font-size: 11px; color: var(--gray-muted);
+    margin-top: 24px; padding-top: 16px;
+    border-top: 0.5px solid var(--gray-border);
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="logo">
+      <div class="logo-dot">
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="10" cy="10" r="7" stroke="white" stroke-width="1.8"/>
+          <path d="M10 6.5v4l2.5 1.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="10" cy="10" r="1.5" fill="white" opacity="0.5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-name">ALGACEM Intelligence Platform</div>
+        <div class="logo-sub">Ciments du Maroc · Safi Plant · Carbon Capture System</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="status-pill"><div class="pulse"></div> Live simulation</div>
+      <div id="clock">--:--:-- — Safi, MA</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('overview')">Overview</div>
+    <div class="tab" onclick="switchTab('process')">Process Intelligence</div>
+    <div class="tab" onclick="switchTab('co2flux')">CO₂ Flux Monitor</div>
+    <div class="tab" onclick="switchTab('simulator')">Scale Simulator</div>
+    <div class="tab" onclick="switchTab('pond')">🌿 Pond Simulation</div>
+  </div>
+
+  <div id="tab-content">
+
+    <!-- ===== OVERVIEW ===== -->
+    <div id="tab-overview" class="visible">
+      <div class="grid-4">
+        <div class="metric-card">
+          <div class="metric-label">CO₂ captured today</div>
+          <div class="metric-value" id="co2-today">0.141</div>
+          <div class="metric-unit">tonnes CO₂</div>
+          <div class="metric-delta delta-up">↑ 3.2% vs yesterday</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Algae biomass yield</div>
+          <div class="metric-value" id="biomass-rate">68.4</div>
+          <div class="metric-unit">kg / day</div>
+          <div class="metric-delta delta-up">↑ in optimal range</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">CO₂ conversion ratio</div>
+          <div class="metric-value">2.03</div>
+          <div class="metric-unit">kg CO₂ / kg algae</div>
+          <div class="metric-delta delta-up">↑ target: 2.00</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Active pond area</div>
+          <div class="metric-value">0.5</div>
+          <div class="metric-unit">ha · of 4 ha planned</div>
+          <div class="metric-delta delta-warn">Phase 1 pilot</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Live sensor snapshot</div>
+          <div class="sensor-row">
+            <div class="sensor-name">pH level</div>
+            <div class="sensor-val" id="s-ph">8.12</div>
+            <div class="sensor-bar-wrap"><div class="sensor-bar" id="bar-ph" style="width:62%;background:var(--green)"></div></div>
+            <div class="sensor-status status-ok" id="st-ph">Optimal</div>
+          </div>
+          <div class="sensor-row">
+            <div class="sensor-name">Temperature</div>
+            <div class="sensor-val" id="s-temp">26.3°C</div>
+            <div class="sensor-bar-wrap"><div class="sensor-bar" id="bar-temp" style="width:55%;background:var(--green)"></div></div>
+            <div class="sensor-status status-ok" id="st-temp">Optimal</div>
+          </div>
+          <div class="sensor-row">
+            <div class="sensor-name">CO₂ injection rate</div>
+            <div class="sensor-val" id="s-co2">14.2 L/min</div>
+            <div class="sensor-bar-wrap"><div class="sensor-bar" id="bar-co2" style="width:71%;background:var(--blue-mid)"></div></div>
+            <div class="sensor-status status-ok" id="st-co2">Active</div>
+          </div>
+          <div class="sensor-row">
+            <div class="sensor-name">Optical density (OD)</div>
+            <div class="sensor-val" id="s-od">0.74</div>
+            <div class="sensor-bar-wrap"><div class="sensor-bar" id="bar-od" style="width:74%;background:var(--green)"></div></div>
+            <div class="sensor-status status-ok" id="st-od">Growing</div>
+          </div>
+          <div class="sensor-row">
+            <div class="sensor-name">Light intensity</div>
+            <div class="sensor-val" id="s-light">312 µmol/m²/s</div>
+            <div class="sensor-bar-wrap"><div class="sensor-bar" id="bar-light" style="width:78%;background:var(--amber-mid)"></div></div>
+            <div class="sensor-status status-ok" id="st-light">Good</div>
+          </div>
+          <div class="sensor-row">
+            <div class="sensor-name">Dissolved O₂</div>
+            <div class="sensor-val" id="s-do">7.8 mg/L</div>
+            <div class="sensor-bar-wrap"><div class="sensor-bar" id="bar-do" style="width:65%;background:var(--green)"></div></div>
+            <div class="sensor-status status-ok" id="st-do">Normal</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">AI recommendations</div>
+          <div class="rec-card">
+            <div class="rec-title">Optimal harvest window approaching</div>
+            <div class="rec-body">Optical density trending toward 0.85 threshold. Estimated harvest readiness in 14–18 hours. Pre-schedule dewatering at 06:00 tomorrow for maximum dry weight yield.</div>
+            <div class="rec-urgency" style="background:var(--green-light);color:var(--green-dark)">Scheduled</div>
+          </div>
+          <div class="rec-card" style="border-color:var(--amber)">
+            <div class="rec-title">pH drift detected — minor</div>
+            <div class="rec-body">pH has risen to 8.12 over the last 3 hours. At current photosynthesis rate, may exceed 8.5 threshold by 22:00. Consider reducing CO₂ injection by 8% to rebalance.</div>
+            <div class="rec-urgency" style="background:var(--amber-light);color:var(--amber)">Monitor</div>
+          </div>
+          <div class="rec-card" style="border-color:var(--blue-mid)">
+            <div class="rec-title">CO₂ surplus window tonight</div>
+            <div class="rec-body">Kiln operating at 94% capacity tonight. Predicted CO₂ surplus of 2.3 t between 21:00–01:00. Recommend increasing injection rate by 12% if pond capacity allows.</div>
+            <div class="rec-urgency" style="background:var(--blue-light);color:var(--blue)">Opportunity</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">7-day performance — biomass yield (kg/day) vs CO₂ injected (kg/day)</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="chart-overview"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ===== PROCESS INTELLIGENCE ===== -->
+    <div id="tab-process">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Growth model — optical density over 24h</div>
+          <div class="chart-wrap" style="height:200px"><canvas id="chart-growth"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">pH vs biomass productivity (scatter)</div>
+          <div class="chart-wrap" style="height:200px"><canvas id="chart-ph-corr"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Multi-sensor live feed — 24h rolling (simulated)</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="chart-sensors"></canvas></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Harvest optimization tracker</div>
+          <div style="margin-bottom:14px">
+            <div class="prog-row"><div class="prog-label">Biomass density</div><div class="prog-bar-bg"><div class="prog-bar" style="width:74%;background:var(--green)"></div></div><div class="prog-val">74%</div></div>
+            <div class="prog-row"><div class="prog-label">Protein content est.</div><div class="prog-bar-bg"><div class="prog-bar" style="width:58%;background:var(--green)"></div></div><div class="prog-val">58%</div></div>
+            <div class="prog-row"><div class="prog-label">Harvest readiness</div><div class="prog-bar-bg"><div class="prog-bar" style="width:67%;background:var(--amber-mid)"></div></div><div class="prog-val">67%</div></div>
+            <div class="prog-row"><div class="prog-label">Pond capacity used</div><div class="prog-bar-bg"><div class="prog-bar" style="width:43%;background:var(--blue-mid)"></div></div><div class="prog-val">43%</div></div>
+          </div>
+          <div class="alert-bar alert-info">Predicted optimal harvest: tomorrow 06:00–08:00</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Process anomaly log</div>
+          <table class="data-table">
+            <thead><tr><th>Time</th><th>Parameter</th><th>Event</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>08:14</td><td>pH</td><td>Rising trend (+0.3)</td><td>Monitoring</td></tr>
+              <tr><td>Yesterday 22:41</td><td>Temp</td><td>Drop to 19.8°C</td><td>Auto-adjusted</td></tr>
+              <tr><td>Yesterday 14:03</td><td>OD</td><td>Spike to 0.91</td><td>Harvest triggered</td></tr>
+              <tr><td>2 days ago 06:15</td><td>CO₂ flow</td><td>Pressure drop</td><td>Logged</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CO2 FLUX MONITOR ===== -->
+    <div id="tab-co2flux">
+      <div class="grid-3">
+        <div class="metric-card">
+          <div class="metric-label">Kiln CO₂ output rate</div>
+          <div class="metric-value" id="kiln-rate">68.5</div>
+          <div class="metric-unit">t CO₂ / hour</div>
+          <div class="metric-delta" style="color:var(--gray-text)">~600,000 t/year capacity</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Diverted to ponds</div>
+          <div class="metric-value" id="diverted">0.81</div>
+          <div class="metric-unit">% of kiln output</div>
+          <div class="metric-delta delta-up">↑ algae consuming</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">CO₂ offset YTD</div>
+          <div class="co2-counter" id="ytd-co2">38.4</div>
+          <div class="co2-label">tonnes CO₂ captured this year</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">24-hour CO₂ balance — kiln output vs algae capture (kg/hour)</div>
+        <div class="chart-wrap" style="height:220px"><canvas id="chart-co2balance"></canvas></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">CO₂ fate breakdown — today</div>
+          <div class="chart-wrap" style="height:190px"><canvas id="chart-co2pie"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Monthly capture vs target (6 months)</div>
+          <div class="chart-wrap" style="height:150px"><canvas id="chart-monthly"></canvas></div>
+          <hr class="scen-divider"/>
+          <div class="prog-row">
+            <div class="prog-label">vs 4 ha scale target</div>
+            <div class="prog-bar-bg"><div class="prog-bar" style="width:12%;background:var(--amber-mid)"></div></div>
+            <div class="prog-val">12.5%</div>
+          </div>
+          <div style="font-size:11px;color:var(--gray-muted);margin-top:4px">At full 4 ha: est. ~400 t CO₂/yr · 0.067% of kiln emissions</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SCALE SIMULATOR ===== -->
+    <div id="tab-simulator">
+      <div class="card">
+        <div class="card-title">ALGACEM expansion planner — scenario simulator</div>
+        <div style="font-size:12px;color:var(--gray-text);margin-bottom:18px;line-height:1.6">
+          Adjust parameters to model expansion scenarios. All calculations use real ALGACEM conversion ratios (2 kg CO₂ / 1 kg algae · 50 t algae / ha / year baseline).
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="slider-row">
+              <label><span>Pond area (hectares)</span><span id="lbl-area">4.0 ha</span></label>
+              <input type="range" min="0.5" max="50" step="0.5" value="4" oninput="updateSimulator()" id="sl-area">
+            </div>
+            <div class="slider-row">
+              <label><span>Yield efficiency (%)</span><span id="lbl-eff">100%</span></label>
+              <input type="range" min="50" max="150" step="5" value="100" oninput="updateSimulator()" id="sl-eff">
+            </div>
+            <div class="slider-row">
+              <label><span>Fish meal share (%)</span><span id="lbl-fish">100%</span></label>
+              <input type="range" min="0" max="100" step="10" value="100" oninput="updateSimulator()" id="sl-fish">
+            </div>
+          </div>
+          <div>
+            <div class="slider-row">
+              <label><span>Fish meal price (USD/t)</span><span id="lbl-fmp">$1,500</span></label>
+              <input type="range" min="1000" max="3000" step="100" value="1500" oninput="updateSimulator()" id="sl-fmp">
+            </div>
+            <div class="slider-row">
+              <label><span>Biofertilizer price (USD/t)</span><span id="lbl-bfp">$4,000</span></label>
+              <input type="range" min="2000" max="10000" step="500" value="4000" oninput="updateSimulator()" id="sl-bfp">
+            </div>
+            <div class="slider-row">
+              <label><span>Carbon credit (USD/tCO₂)</span><span id="lbl-ccp">$25</span></label>
+              <input type="range" min="5" max="100" step="5" value="25" oninput="updateSimulator()" id="sl-ccp">
+            </div>
+          </div>
+        </div>
+
+        <div class="scenario-output">
+          <div class="scen-section-title">Projected annual output</div>
+          <div class="scen-grid">
+            <div><div class="scen-item-label">Algae biomass</div><div class="scen-item-val" id="sc-algae">200 t</div></div>
+            <div><div class="scen-item-label">CO₂ captured</div><div class="scen-item-val" id="sc-co2">400 t</div></div>
+            <div><div class="scen-item-label">% of kiln emissions</div><div class="scen-item-val" id="sc-pct">0.0667%</div></div>
+            <div><div class="scen-item-label">Est. annual revenue</div><div class="scen-item-val" id="sc-rev">$300,000</div></div>
+            <div><div class="scen-item-label">Carbon credit income</div><div class="scen-item-val" id="sc-cc">$10,000</div></div>
+            <div><div class="scen-item-label">Total value created</div><div class="scen-item-val scen-highlight" id="sc-total">$310,000</div></div>
+          </div>
+          <hr class="scen-divider"/>
+          <div style="font-size:11px;color:var(--gray-text);margin-bottom:5px">Area needed to offset 1% of kiln emissions</div>
+          <div class="scen-item-val" id="sc-1pct">30 ha</div>
+          <div style="font-size:11px;color:var(--gray-muted);margin-top:4px" id="sc-1pct-note">~3,000 t CO₂ needed · 1,500 t algae/year required</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Revenue comparison — fish meal only vs mixed biofertilizer strategy (by area)</div>
+        <div class="chart-wrap" style="height:240px"><canvas id="chart-scenario"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ===== POND SIMULATION 3D ===== -->
+    <div id="tab-pond">
+      <div class="card" style="padding:12px 16px 16px">
+        <div class="card-title">3D pond park simulation — ALGACEM Safi · real-time Three.js</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:11px;color:var(--gray-text)">Time of day</span>
+            <input type="range" id="sl-time" min="0" max="24" step="0.1" value="10" style="width:90px;accent-color:var(--green)" oninput="pondCtrl()">
+            <span style="font-size:11px;font-family:var(--font-mono);min-width:36px" id="lbl-time">10:00</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:11px;color:var(--gray-text)">CO₂ flow</span>
+            <input type="range" id="sl-co2f" min="0" max="100" step="1" value="70" style="width:80px;accent-color:var(--green)" oninput="pondCtrl()">
+            <span style="font-size:11px;font-family:var(--font-mono);min-width:28px" id="lbl-co2f">70%</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:11px;color:var(--gray-text)">Paddle speed</span>
+            <input type="range" id="sl-spd" min="0" max="100" step="1" value="60" style="width:80px;accent-color:var(--green)" oninput="pondCtrl()">
+            <span style="font-size:11px;font-family:var(--font-mono);min-width:28px" id="lbl-spd">60%</span>
+          </div>
+          <button id="btn-pondplay" onclick="togglePond()" style="padding:5px 14px;font-size:12px;font-weight:500;border-radius:6px;border:0.5px solid var(--green);background:var(--green);color:#fff;cursor:pointer">⏸ Pause</button>
+          <span style="font-size:11px;color:var(--gray-muted)">🖱 Drag to orbit · scroll to zoom</span>
+        </div>
+        <div id="pond-3d-wrap" style="width:100%;height:500px;border-radius:10px;overflow:hidden;position:relative;background:#0d1f0f">
+          <div id="pond-3d-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#5DCAA5;font-size:13px;font-family:monospace">Loading 3D scene…</div>
+        </div>
+        <div style="display:flex;gap:0;margin-top:10px;border:0.5px solid var(--gray-border);border-radius:8px;overflow:hidden">
+          <div style="flex:1;padding:8px 10px;background:var(--gray-bg);border-right:0.5px solid var(--gray-border)">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-muted)">Active ponds</div>
+            <div style="font-family:var(--font-mono);font-size:14px;font-weight:500;color:var(--green);margin-top:2px">4 / 4</div>
+          </div>
+          <div style="flex:1;padding:8px 10px;background:var(--gray-bg);border-right:0.5px solid var(--gray-border)">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-muted)">Avg OD</div>
+            <div style="font-family:var(--font-mono);font-size:14px;font-weight:500;margin-top:2px" id="pst-od">0.74</div>
+          </div>
+          <div style="flex:1;padding:8px 10px;background:var(--gray-bg);border-right:0.5px solid var(--gray-border)">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-muted)">CO₂ absorbed</div>
+            <div style="font-family:var(--font-mono);font-size:14px;font-weight:500;color:var(--green);margin-top:2px" id="pst-co2">6.2 kg/hr</div>
+          </div>
+          <div style="flex:1;padding:8px 10px;background:var(--gray-bg);border-right:0.5px solid var(--gray-border)">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-muted)">Sunlight</div>
+            <div style="font-family:var(--font-mono);font-size:14px;font-weight:500;margin-top:2px" id="pst-sun">312 µmol</div>
+          </div>
+          <div style="flex:1;padding:8px 10px;background:var(--gray-bg)">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-muted)">Est. daily yield</div>
+            <div style="font-family:var(--font-mono);font-size:14px;font-weight:500;color:var(--green);margin-top:2px" id="pst-yield">67 kg</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end tab-content -->
+
+  <div class="footer">
+    ALGACEM Intelligence Platform · Capstone project · Ciments du Maroc · Safi, Morocco<br/>
+    Simulation based on published ALGACEM R&D parameters — not connected to live plant sensors
+  </div>
+</div><!-- end app -->
+
+<script>
+// ─── HELPERS ───────────────────────────────────────────────
+function rand(base, noise) { return +(base + (Math.random()-0.5)*noise).toFixed(3); }
+function randInt(base, noise) { return Math.round(base + (Math.random()-0.5)*noise); }
+
+const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+const textColor  = isDark ? '#9c9a92' : '#5F5E5A';
+const gridColor  = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+const green   = '#1D9E75', greenL = '#5DCAA5';
+const amber   = '#BA7517', amberL = '#EF9F27';
+const blue    = '#185FA5', blueL  = '#378ADD';
+const red     = '#A32D2D';
+
+Chart.defaults.font.family = "'DM Mono', monospace";
+Chart.defaults.font.size   = 11;
+Chart.defaults.color       = textColor;
+
+function baseOpts(extra={}) {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { bodyFont: { family: "'DM Mono', monospace" } }
+    },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 } } },
+      y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 } } }
+    },
+    ...extra
+  };
+}
+
+const hours24 = Array.from({length:24}, (_,i) => i+':00');
+const days7   = ['Mon','Tue','Wed','Thu','Fri','Sat','Today'];
+const months6 = ['Oct','Nov','Dec','Jan','Feb','Mar'];
+
+// ─── OVERVIEW CHART ────────────────────────────────────────
+new Chart(document.getElementById('chart-overview'), {
+  type: 'bar',
+  data: {
+    labels: days7,
+    datasets: [
+      { label: 'Biomass yield (kg)', data: days7.map(() => rand(68,12)), backgroundColor: green+'bb', borderRadius: 3 },
+      { label: 'CO₂ injected (kg)',  data: days7.map(() => rand(138,20)), backgroundColor: blueL+'77', borderRadius: 3 }
+    ]
+  },
+  options: { ...baseOpts(), plugins: { legend: { display: true, labels: { color: textColor, font: { size: 10 }, boxWidth: 10, boxHeight: 10 } } } }
+});
+
+// ─── GROWTH CHART ──────────────────────────────────────────
+const odData = [0.42];
+for (let i = 1; i < 24; i++) odData.push(+(odData[i-1] + rand(0.014, 0.006)).toFixed(3));
+new Chart(document.getElementById('chart-growth'), {
+  type: 'line',
+  data: {
+    labels: hours24,
+    datasets: [
+      { data: odData, borderColor: green, backgroundColor: green+'22', fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2 },
+      { data: Array(24).fill(0.85), borderColor: red+'aa', borderDash: [5,4], borderWidth: 1.2, pointRadius: 0, fill: false }
+    ]
+  },
+  options: baseOpts()
+});
+
+// ─── PH SCATTER ────────────────────────────────────────────
+const phScatter = Array.from({length: 30}, () => ({ x: +(7.0 + Math.random()*2).toFixed(2), y: +(40 + Math.random()*35).toFixed(1) }));
+new Chart(document.getElementById('chart-ph-corr'), {
+  type: 'scatter',
+  data: { datasets: [{ data: phScatter, backgroundColor: greenL+'cc', pointRadius: 4 }] },
+  options: { ...baseOpts(), scales: {
+    x: { title: { display:true, text:'pH', color:textColor, font:{size:10} }, min:7.0, max:9.0, grid:{color:gridColor} },
+    y: { title: { display:true, text:'Productivity (mg/L/day)', color:textColor, font:{size:10} }, grid:{color:gridColor} }
+  }}
+});
+
+// ─── SENSORS LIVE FEED ─────────────────────────────────────
+new Chart(document.getElementById('chart-sensors'), {
+  type: 'line',
+  data: {
+    labels: hours24,
+    datasets: [
+      { label: 'pH',       data: hours24.map(() => rand(8.1, 0.4)), borderColor: green,  tension:0.4, pointRadius:0, borderWidth:1.5, yAxisID:'y'  },
+      { label: 'Temp (°C)',data: hours24.map(() => rand(26,  3  )), borderColor: amber,  tension:0.4, pointRadius:0, borderWidth:1.5, yAxisID:'y2' },
+      { label: 'OD×100',  data: hours24.map(() => rand(0.72,0.15)).map(v=>+(v*100).toFixed(1)), borderColor: blueL, tension:0.4, pointRadius:0, borderWidth:1.5, yAxisID:'y' }
+    ]
+  },
+  options: { ...baseOpts(),
+    plugins: { legend: { display:true, labels:{ color:textColor, font:{size:10}, boxWidth:10, boxHeight:10 } } },
+    scales: {
+      x:  { grid:{color:gridColor}, ticks:{color:textColor,font:{size:10}} },
+      y:  { grid:{color:gridColor}, ticks:{color:textColor,font:{size:10}}, position:'left'  },
+      y2: { grid:{drawOnChartArea:false}, ticks:{color:textColor,font:{size:10}}, position:'right' }
+    }
+  }
+});
+
+// ─── CO2 BALANCE ───────────────────────────────────────────
+new Chart(document.getElementById('chart-co2balance'), {
+  type: 'bar',
+  data: {
+    labels: hours24,
+    datasets: [
+      { label: 'Kiln output (kg/hr)',   data: hours24.map(() => rand(68500,4000)), backgroundColor: red+'55', borderRadius:2, yAxisID:'y'  },
+      { label: 'Algae capture (kg/hr)', data: hours24.map(() => rand(6.0,  1.5)),  backgroundColor: green+'cc', borderRadius:2, yAxisID:'y2' }
+    ]
+  },
+  options: { ...baseOpts(),
+    plugins: { legend:{ display:true, labels:{color:textColor,font:{size:10},boxWidth:10,boxHeight:10} } },
+    scales: {
+      x:  { grid:{color:gridColor}, ticks:{color:textColor,font:{size:10}} },
+      y:  { grid:{color:gridColor}, ticks:{color:textColor,font:{size:10}}, title:{display:true,text:'Kiln (kg/hr)',color:textColor,font:{size:10}} },
+      y2: { grid:{drawOnChartArea:false}, ticks:{color:textColor,font:{size:10}}, title:{display:true,text:'Capture (kg/hr)',color:textColor,font:{size:10}}, position:'right' }
+    }
+  }
+});
+
+// ─── CO2 PIE ───────────────────────────────────────────────
+new Chart(document.getElementById('chart-co2pie'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Emitted to atmosphere','Captured by algae','Lost (leakage)'],
+    datasets: [{ data:[99.12, 0.81, 0.07], backgroundColor:[red+'aa', green, amberL+'aa'], borderWidth:0 }]
+  },
+  options: { responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ display:true, position:'bottom', labels:{color:textColor,font:{size:10},boxWidth:10,boxHeight:10} },
+              tooltip:{ callbacks:{ label: c => c.label+': '+c.raw+'%' } } }
+  }
+});
+
+// ─── MONTHLY CHART ─────────────────────────────────────────
+new Chart(document.getElementById('chart-monthly'), {
+  type: 'line',
+  data: {
+    labels: months6,
+    datasets: [
+      { label:'Actual capture (t)', data:[2.8,3.1,2.5,3.4,3.7,3.9], borderColor:green, backgroundColor:green+'22', fill:true, tension:0.4, pointRadius:3, borderWidth:2 },
+      { label:'Target (t)',         data:[3.5,3.5,3.5,3.5,3.5,3.5], borderColor:amberL, borderDash:[5,4], borderWidth:1.5, pointRadius:0, fill:false }
+    ]
+  },
+  options: { ...baseOpts(), plugins:{ legend:{ display:true, labels:{color:textColor,font:{size:10},boxWidth:10,boxHeight:10} } } }
+});
+
+// ─── SIMULATOR ─────────────────────────────────────────────
+let scenChart = null;
+function drawScenChart(fmp, bfp, ccp) {
+  if (scenChart) scenChart.destroy();
+  const areas = [0.5,1,2,4,10,20,50];
+  const base  = 50;
+  scenChart = new Chart(document.getElementById('chart-scenario'), {
+    type: 'bar',
+    data: {
+      labels: areas.map(a => a+' ha'),
+      datasets: [
+        { label:'Fish meal only ($)',    data: areas.map(a => Math.round(a*base*fmp/1000)*1000),                              backgroundColor: blueL+'88', borderRadius:3 },
+        { label:'Mixed strategy ($)',    data: areas.map(a => Math.round(a*base*(fmp*0.4+bfp*0.6)/1000)*1000),                backgroundColor: green+'aa', borderRadius:3 },
+        { label:'Carbon credits ($)',    data: areas.map(a => Math.round(a*base*2*ccp/1000)*1000),                            backgroundColor: amberL+'88', borderRadius:3 }
+      ]
+    },
+    options: { ...baseOpts(),
+      plugins:{ legend:{ display:true, labels:{color:textColor,font:{size:10},boxWidth:10,boxHeight:10} } },
+      scales:{
+        x:{ grid:{color:gridColor}, ticks:{color:textColor,font:{size:10}} },
+        y:{ grid:{color:gridColor}, ticks:{color:textColor,font:{size:10}, callback: v => '$'+Math.round(v/1000)+'k' } }
+      }
+    }
+  });
+}
+
+function updateSimulator() {
+  const area   = +document.getElementById('sl-area').value;
+  const eff    = +document.getElementById('sl-eff').value / 100;
+  const fishPct= +document.getElementById('sl-fish').value / 100;
+  const fertPct= 1 - fishPct;
+  const fmp    = +document.getElementById('sl-fmp').value;
+  const bfp    = +document.getElementById('sl-bfp').value;
+  const ccp    = +document.getElementById('sl-ccp').value;
+
+  document.getElementById('lbl-area').textContent = area.toFixed(1)+' ha';
+  document.getElementById('lbl-eff').textContent  = Math.round(+document.getElementById('sl-eff').value)+'%';
+  document.getElementById('lbl-fish').textContent = Math.round(+document.getElementById('sl-fish').value)+'%';
+  document.getElementById('lbl-fmp').textContent  = '$'+fmp.toLocaleString();
+  document.getElementById('lbl-bfp').textContent  = '$'+bfp.toLocaleString();
+  document.getElementById('lbl-ccp').textContent  = '$'+ccp;
+
+  const algae  = Math.round(area * 50 * eff);
+  const co2Cap = algae * 2;
+  const pct    = ((co2Cap / 600000) * 100).toFixed(4);
+  const rev    = Math.round(algae * fishPct * fmp + algae * fertPct * bfp);
+  const ccRev  = Math.round(co2Cap * ccp);
+  const total  = rev + ccRev;
+  const haPer1pct = Math.round(3000 / (50 * eff));
+
+  document.getElementById('sc-algae').textContent   = algae.toLocaleString()+' t';
+  document.getElementById('sc-co2').textContent     = co2Cap.toLocaleString()+' t';
+  document.getElementById('sc-pct').textContent     = pct+'%';
+  document.getElementById('sc-rev').textContent     = '$'+rev.toLocaleString();
+  document.getElementById('sc-cc').textContent      = '$'+ccRev.toLocaleString();
+  document.getElementById('sc-total').textContent   = '$'+total.toLocaleString();
+  document.getElementById('sc-1pct').textContent    = haPer1pct+' ha';
+  document.getElementById('sc-1pct-note').textContent = '~3,000 t CO₂ needed · '+Math.round(1500/eff)+' t algae/year required';
+
+  drawScenChart(fmp, bfp, ccp);
+}
+
+updateSimulator();
+
+// ─── SENSOR LIVE UPDATE ────────────────────────────────────
+function updateSensors() {
+  const ph     = rand(8.1,  0.4);
+  const temp   = rand(26.2, 3);
+  const co2R   = rand(14.2, 2);
+  const od     = rand(0.74, 0.12);
+  const light  = randInt(312, 80);
+  const doVal  = rand(7.8, 1.2);
+
+  document.getElementById('s-ph').textContent    = ph.toFixed(2);
+  document.getElementById('s-temp').textContent  = temp.toFixed(1)+'°C';
+  document.getElementById('s-co2').textContent   = co2R.toFixed(1)+' L/min';
+  document.getElementById('s-od').textContent    = od.toFixed(2);
+  document.getElementById('s-light').textContent = light+' µmol/m²/s';
+  document.getElementById('s-do').textContent    = doVal.toFixed(1)+' mg/L';
+
+  const phPct    = Math.min(100, ((ph-7.0)/(9.5-7.0))*100);
+  const tempPct  = Math.min(100, ((temp-15)/(40-15))*100);
+  const co2Pct   = Math.min(100, (co2R/20)*100);
+  const odPct    = Math.min(100, (od/1.0)*100);
+  const lightPct = Math.min(100, (light/600)*100);
+  const doPct    = Math.min(100, (doVal/12)*100);
+
+  document.getElementById('bar-ph').style.width    = phPct.toFixed(0)+'%';
+  document.getElementById('bar-temp').style.width  = tempPct.toFixed(0)+'%';
+  document.getElementById('bar-co2').style.width   = co2Pct.toFixed(0)+'%';
+  document.getElementById('bar-od').style.width    = odPct.toFixed(0)+'%';
+  document.getElementById('bar-light').style.width = lightPct.toFixed(0)+'%';
+  document.getElementById('bar-do').style.width    = doPct.toFixed(0)+'%';
+
+  const phOk   = ph   >= 7.5 && ph   <= 8.5;
+  const tempOk = temp >= 20  && temp <= 30;
+  document.getElementById('st-ph').className   = 'sensor-status '+(phOk   ? 'status-ok' : ph > 8.5   ? 'status-warn' : 'status-alert');
+  document.getElementById('st-ph').textContent = phOk   ? 'Optimal' : ph > 8.5 ? 'High' : 'Low';
+  document.getElementById('st-temp').className   = 'sensor-status '+(tempOk ? 'status-ok' : 'status-warn');
+  document.getElementById('st-temp').textContent = tempOk ? 'Optimal' : temp > 30 ? 'High' : 'Low';
+
+  document.getElementById('co2-today').textContent = rand(0.141, 0.02).toFixed(3);
+  document.getElementById('kiln-rate').textContent = rand(68.5,  4).toFixed(1);
+  document.getElementById('diverted').textContent  = rand(0.81,  0.05).toFixed(2);
+}
+
+setInterval(updateSensors, 3000);
+
+// ─── CLOCK ─────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' — Safi, MA';
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ─── 3D POND SIMULATION (Three.js) ────────────────────────
+let pPlaying=true, pTimeOfDay=10, pCO2Flow=0.7, pPaddleSpd=0.6;
+let threeInit=false;
+let threeScene,threeCamera,threeRenderer,paddleWheels=[],bubbleSystems=[],waterMeshes=[],sunLight,skyMesh,chimney,smokeParticles=[];
+
+function pondCtrl(){
+  pTimeOfDay=+document.getElementById('sl-time').value;
+  const h=Math.floor(pTimeOfDay),m=Math.round((pTimeOfDay-h)*60);
+  document.getElementById('lbl-time').textContent=h+':'+(m<10?'0':'')+m;
+  pCO2Flow=document.getElementById('sl-co2f').value/100;
+  document.getElementById('lbl-co2f').textContent=document.getElementById('sl-co2f').value+'%';
+  pPaddleSpd=document.getElementById('sl-spd').value/100;
+  document.getElementById('lbl-spd').textContent=document.getElementById('sl-spd').value+'%';
+  if(threeInit) updateLighting();
+}
+
+function togglePond(){
+  pPlaying=!pPlaying;
+  const b=document.getElementById('btn-pondplay');
+  b.textContent=pPlaying?'⏸ Pause':'▶ Play';
+  b.style.background=pPlaying?'var(--green)':'var(--gray-card)';
+  b.style.color=pPlaying?'#fff':'var(--gray-text)';
+}
+
+function sunIntensity3d(){
+  if(pTimeOfDay<6||pTimeOfDay>20) return 0;
+  return Math.sin(((pTimeOfDay-6)/14)*Math.PI);
+}
+
+function initThree(){
+  if(threeInit) return;
+  const THREE=window.THREE;
+  const wrap=document.getElementById('pond-3d-wrap');
+  const W=wrap.clientWidth, H=500;
+
+  // RENDERER
+  threeRenderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+  threeRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  threeRenderer.setSize(W,H);
+  threeRenderer.shadowMap.enabled=true;
+  threeRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  threeRenderer.outputEncoding=THREE.sRGBEncoding;
+  wrap.appendChild(threeRenderer.domElement);
+  document.getElementById('pond-3d-loading').style.display='none';
+
+  // SCENE
+  threeScene=new THREE.Scene();
+  threeScene.fog=new THREE.Fog(0x0d2a14,60,200);
+
+  // CAMERA
+  threeCamera=new THREE.PerspectiveCamera(50,W/H,0.1,300);
+  threeCamera.position.set(0,28,38);
+  threeCamera.lookAt(0,0,0);
+
+  // ORBIT CONTROLS (manual simple version)
+  let isDragging=false,lastMX=0,lastMY=0,camTheta=0.3,camPhi=0.7,camR=45;
+  const domEl=threeRenderer.domElement;
+  domEl.addEventListener('mousedown',e=>{isDragging=true;lastMX=e.clientX;lastMY=e.clientY;});
+  window.addEventListener('mouseup',()=>isDragging=false);
+  window.addEventListener('mousemove',e=>{
+    if(!isDragging)return;
+    camTheta-=(e.clientX-lastMX)*0.01; camPhi-=(e.clientY-lastMY)*0.008;
+    camPhi=Math.max(0.15,Math.min(1.3,camPhi));
+    lastMX=e.clientX;lastMY=e.clientY;
+    threeCamera.position.set(camR*Math.sin(camTheta)*Math.sin(camPhi),camR*Math.cos(camPhi),camR*Math.cos(camTheta)*Math.sin(camPhi));
+    threeCamera.lookAt(0,0,0);
+  });
+  domEl.addEventListener('wheel',e=>{camR=Math.max(15,Math.min(90,camR+e.deltaY*0.05));threeCamera.position.setLength(camR);threeCamera.lookAt(0,0,0);});
+  domEl.addEventListener('touchstart',e=>{isDragging=true;lastMX=e.touches[0].clientX;lastMY=e.touches[0].clientY;},{passive:true});
+  domEl.addEventListener('touchend',()=>isDragging=false);
+  domEl.addEventListener('touchmove',e=>{
+    if(!isDragging)return;
+    camTheta-=(e.touches[0].clientX-lastMX)*0.01; camPhi-=(e.touches[0].clientY-lastMY)*0.008;
+    camPhi=Math.max(0.15,Math.min(1.3,camPhi));
+    lastMX=e.touches[0].clientX;lastMY=e.touches[0].clientY;
+    threeCamera.position.set(camR*Math.sin(camTheta)*Math.sin(camPhi),camR*Math.cos(camPhi),camR*Math.cos(camTheta)*Math.sin(camPhi));
+    threeCamera.lookAt(0,0,0);
+  },{passive:true});
+
+  // LIGHTS
+  const ambientLight=new THREE.AmbientLight(0x88bbaa,0.5);
+  threeScene.add(ambientLight);
+  sunLight=new THREE.DirectionalLight(0xfff5e0,1.4);
+  sunLight.castShadow=true;
+  sunLight.shadow.mapSize.set(2048,2048);
+  sunLight.shadow.camera.left=-50;sunLight.shadow.camera.right=50;
+  sunLight.shadow.camera.top=50;sunLight.shadow.camera.bottom=-50;
+  threeScene.add(sunLight);
+  const fillLight=new THREE.DirectionalLight(0x4488ff,0.25);
+  fillLight.position.set(-10,5,-10);
+  threeScene.add(fillLight);
+
+  // GROUND
+  const groundGeo=new THREE.PlaneGeometry(120,120);
+  const groundMat=new THREE.MeshLambertMaterial({color:0x4a5a2a});
+  const ground=new THREE.Mesh(groundGeo,groundMat);
+  ground.rotation.x=-Math.PI/2; ground.receiveShadow=true;
+  threeScene.add(ground);
+
+  // SKY hemisphere
+  const hemiLight=new THREE.HemisphereLight(0x87ceeb,0x3a5020,0.4);
+  threeScene.add(hemiLight);
+
+  // BUILD 4 PONDS in 2x2 grid
+  const pondData=[
+    {label:'Pond A',od:0.72,x:-13,z:-10},
+    {label:'Pond B',od:0.78,x: 13,z:-10},
+    {label:'Pond C',od:0.65,x:-13,z: 10},
+    {label:'Pond D',od:0.81,x: 13,z: 10},
+  ];
+  pondData.forEach(pd=>buildPond(pd));
+
+  // CEMENT PLANT (back right)
+  buildCementPlant(32,-26);
+
+  // CO2 PIPE
+  buildPipe();
+
+  // SMOKE PARTICLES
+  buildSmoke();
+
+  updateLighting();
+  threeInit=true;
+  threeAnimate();
+
+  // RESIZE
+  window.addEventListener('resize',()=>{
+    const nW=wrap.clientWidth;
+    threeCamera.aspect=nW/H; threeCamera.updateProjectionMatrix();
+    threeRenderer.setSize(nW,H);
+  });
+}
+
+function buildPond(pd){
+  const THREE=window.THREE;
+  const W=24,D=18,wallH=0.8,wallT=0.5;
+  const g=new THREE.Group(); g.position.set(pd.x,0,pd.z);
+
+  // CONCRETE BASE/FLOOR
+  const floorGeo=new THREE.BoxGeometry(W+wallT*2,0.3,D+wallT*2);
+  const concreteMat=new THREE.MeshLambertMaterial({color:0xc8c4a0});
+  const floor=new THREE.Mesh(floorGeo,concreteMat); floor.position.y=-0.15; floor.receiveShadow=true; floor.castShadow=true;
+  g.add(floor);
+
+  // WALLS
+  const wallMat=new THREE.MeshLambertMaterial({color:0xd4d0b0});
+  [[W/2+wallT/2,wallH/2,0,wallT,wallH,D+wallT*2],[-W/2-wallT/2,wallH/2,0,wallT,wallH,D+wallT*2],
+   [0,wallH/2,D/2+wallT/2,W+wallT*2,wallH,wallT],[0,wallH/2,-D/2-wallT/2,W+wallT*2,wallH,wallT]
+  ].forEach(([x,y,z,w,h,d])=>{
+    const wm=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);
+    wm.position.set(x,y,z); wm.castShadow=true; wm.receiveShadow=true; g.add(wm);
+  });
+
+  // CENTER ISLAND divider
+  const islandMat=new THREE.MeshLambertMaterial({color:0xb8b490});
+  const island=new THREE.Mesh(new THREE.BoxGeometry(W*0.46,wallH+0.1,D*0.62),islandMat);
+  island.position.set(0,wallH/2+0.05,0); island.castShadow=true; island.receiveShadow=true;
+  g.add(island);
+
+  // WATER surface
+  const algaeG=new THREE.Color(); algaeG.setHSL(0.36+pd.od*0.04, 0.78+pd.od*0.1, 0.22+pd.od*0.08);
+  const waterMat=new THREE.MeshPhongMaterial({color:algaeG,transparent:true,opacity:0.88,shininess:60,specular:new THREE.Color(0x88ffcc)});
+
+  // Left water channel
+  const wChanL=new THREE.Mesh(new THREE.PlaneGeometry(W*0.5-0.5,D-1.2),waterMat);
+  wChanL.rotation.x=-Math.PI/2; wChanL.position.set(-W*0.26,wallH-0.01,0); wChanL.receiveShadow=true;
+  g.add(wChanL); waterMeshes.push({mesh:wChanL,mat:waterMat,od:pd.od});
+
+  // Right water channel
+  const wChanR=new THREE.Mesh(new THREE.PlaneGeometry(W*0.5-0.5,D-1.2),waterMat.clone());
+  wChanR.rotation.x=-Math.PI/2; wChanR.position.set(W*0.26,wallH-0.01,0); wChanR.receiveShadow=true;
+  g.add(wChanR); waterMeshes.push({mesh:wChanR,mat:wChanR.material,od:pd.od});
+
+  // Top/bottom channels
+  [-1,1].forEach(side=>{
+    const tc=new THREE.Mesh(new THREE.PlaneGeometry(W-0.4,D*0.19),waterMat.clone());
+    tc.rotation.x=-Math.PI/2; tc.position.set(0,wallH-0.01,side*(D*0.405)); tc.receiveShadow=true;
+    g.add(tc); waterMeshes.push({mesh:tc,mat:tc.material,od:pd.od});
+  });
+
+  // PADDLE WHEEL
+  const pwGroup=new THREE.Group(); pwGroup.position.set(-W/2+1.5,wallH+0.1,0);
+  const hubMat=new THREE.MeshLambertMaterial({color:0x888888});
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,D*0.7,12),hubMat);
+  hub.rotation.x=Math.PI/2; pwGroup.add(hub);
+  // blades
+  for(let i=0;i<6;i++){
+    const blade=new THREE.Mesh(new THREE.BoxGeometry(0.15,1.8,D*0.65),new THREE.MeshLambertMaterial({color:0xaaaaaa}));
+    blade.rotation.z=(i/6)*Math.PI*2;
+    blade.position.set(0,0.9*Math.sin((i/6)*Math.PI*2),0);
+    blade.position.y=Math.sin((i/6)*Math.PI*2)*0.9;
+    blade.position.x=Math.cos((i/6)*Math.PI*2)*0.9;
+    const bGrp=new THREE.Group(); bGrp.rotation.z=(i/6)*Math.PI*2;
+    const b2=new THREE.Mesh(new THREE.BoxGeometry(0.15,1.8,D*0.65),new THREE.MeshLambertMaterial({color:0xcccccc}));
+    b2.position.x=0.9; bGrp.add(b2); pwGroup.add(bGrp);
+  }
+  pwGroup.castShadow=true; g.add(pwGroup);
+  paddleWheels.push(pwGroup);
+
+  // CO2 BUBBLES particle system
+  const bubGeo=new THREE.BufferGeometry();
+  const bubCount=120;
+  const positions=new Float32Array(bubCount*3);
+  const velocities=[];
+  for(let i=0;i<bubCount;i++){
+    positions[i*3]=(Math.random()-0.5)*W*0.8;
+    positions[i*3+1]=wallH+(Math.random()*0.5);
+    positions[i*3+2]=(Math.random()-0.5)*D*0.8;
+    velocities.push({vx:(Math.random()-.5)*0.02,vy:0.03+Math.random()*0.04,vz:(Math.random()-.5)*0.02});
+  }
+  bubGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  const bubMat=new THREE.PointsMaterial({color:0x88ffcc,size:0.18,transparent:true,opacity:0.55,sizeAttenuation:true});
+  const bubSystem=new THREE.Points(bubGeo,bubMat);
+  bubSystem.userData={velocities,count:bubCount,baseW:W,baseD:D,wallH};
+  g.add(bubSystem); bubbleSystems.push(bubSystem);
+
+  threeScene.add(g);
+}
+
+function buildCementPlant(x,z){
+  const THREE=window.THREE;
+  const g=new THREE.Group(); g.position.set(x,0,z);
+  const mat=new THREE.MeshLambertMaterial({color:0xaa8866});
+  const matD=new THREE.MeshLambertMaterial({color:0x997755});
+  // Main building
+  const body=new THREE.Mesh(new THREE.BoxGeometry(12,8,10),mat);
+  body.position.y=4; body.castShadow=true; g.add(body);
+  // Roof
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(13,0.5,11),matD);
+  roof.position.y=8.25; g.add(roof);
+  // Silo 1
+  const silo1=new THREE.Mesh(new THREE.CylinderGeometry(2,2,12,16),matD);
+  silo1.position.set(7,6,0); silo1.castShadow=true; g.add(silo1);
+  const siloCap=new THREE.Mesh(new THREE.ConeGeometry(2.2,2,16),mat);
+  siloCap.position.set(7,12.5,0); g.add(siloCap);
+  // CHIMNEY
+  chimney=new THREE.Group(); chimney.position.set(-4,0,0);
+  const stack=new THREE.Mesh(new THREE.CylinderGeometry(0.9,1.1,18,12),matD);
+  stack.position.y=9; stack.castShadow=true; chimney.add(stack);
+  const stackTop=new THREE.Mesh(new THREE.CylinderGeometry(1.1,0.9,0.6,12),mat);
+  stackTop.position.y=18.3; chimney.add(stackTop);
+  g.add(chimney);
+  threeScene.add(g);
+}
+
+function buildPipe(){
+  const THREE=window.THREE;
+  // Horizontal pipe from cement plant to pond area
+  const pipeMat=new THREE.MeshLambertMaterial({color:0xcc3300});
+  const pipeGeo=new THREE.CylinderGeometry(0.25,0.25,48,8);
+  const pipe=new THREE.Mesh(pipeGeo,pipeMat);
+  pipe.rotation.z=Math.PI/2; pipe.position.set(8,3.5,-18);
+  threeScene.add(pipe);
+  // vertical drop
+  const drop=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.25,4,8),pipeMat);
+  drop.position.set(-15,1.5,-18); threeScene.add(drop);
+}
+
+function buildSmoke(){
+  const THREE=window.THREE;
+  smokeParticles=[];
+  for(let i=0;i<40;i++){
+    smokeParticles.push({
+      x:28+Math.random()*0.5, y:18+Math.random()*3, z:-26+Math.random()*0.5,
+      vy:0.04+Math.random()*0.04, vx:(Math.random()-.5)*0.01, vz:(Math.random()-.5)*0.01,
+      life:Math.random(), maxLife:1, size:1+Math.random()*2
+    });
+  }
+}
+
+function updateLighting(){
+  const THREE=window.THREE;
+  const sun=sunIntensity3d();
+  const angle=((pTimeOfDay-6)/14)*Math.PI;
+  sunLight.position.set(Math.cos(angle)*40, Math.max(2,Math.sin(angle)*35), -20);
+  sunLight.intensity=0.3+sun*1.4;
+  const skyH=0.55+sun*0.1, skyS=0.5+sun*0.3, skyL=0.35+sun*0.45;
+  threeScene.background=new THREE.Color().setHSL(skyH,skyS,skyL);
+  threeScene.fog.color.setHSL(skyH,skyS,skyL+0.1);
+  // water color update
+  waterMeshes.forEach(wm=>{
+    const g=new THREE.Color(); g.setHSL(0.36+wm.od*0.04,0.78+sun*0.1,0.22+wm.od*0.08+sun*0.06);
+    wm.mat.color=g;
+  });
+}
+
+function pUpdateStats3d(){
+  const sun=sunIntensity3d();
+  document.getElementById('pst-od').textContent='0.74';
+  document.getElementById('pst-co2').textContent=(pCO2Flow*8.8).toFixed(1)+' kg/hr';
+  document.getElementById('pst-sun').textContent=Math.round(sun*480+30)+' µmol';
+  document.getElementById('pst-yield').textContent=Math.round(pCO2Flow*sun*0.5*95+20)+' kg';
+}
+
+function threeAnimate(){
+  requestAnimationFrame(threeAnimate);
+  if(!pPlaying) return threeRenderer.render(threeScene,threeCamera);
+  const THREE=window.THREE;
+  const t=Date.now()*0.001;
+
+  // PADDLE WHEELS rotate
+  paddleWheels.forEach(pw=>{ pw.rotation.z+=0.012*pPaddleSpd; });
+
+  // BUBBLES rise and reset
+  bubbleSystems.forEach(bs=>{
+    const pos=bs.geometry.attributes.position;
+    const vel=bs.userData.velocities;
+    const showCount=Math.floor(pCO2Flow*bs.userData.count);
+    for(let i=0;i<bs.userData.count;i++){
+      if(i<showCount){
+        pos.array[i*3]  +=vel[i].vx;
+        pos.array[i*3+1]+=vel[i].vy;
+        pos.array[i*3+2]+=vel[i].vz;
+        if(pos.array[i*3+1]>bs.userData.wallH+1.2){
+          pos.array[i*3]  =(Math.random()-.5)*bs.userData.baseW*0.8;
+          pos.array[i*3+1]=bs.userData.wallH;
+          pos.array[i*3+2]=(Math.random()-.5)*bs.userData.baseD*0.8;
+        }
+      } else {
+        pos.array[i*3+1]=999; // hide unused
+      }
+    }
+    pos.needsUpdate=true;
+    // wave water surface
+    bs.parent.children.forEach(c=>{
+      if(c.geometry && c.geometry.type==='PlaneGeometry' && c.rotation.x<-1){
+        const verts=c.geometry.attributes.position;
+        for(let v=0;v<verts.count;v++){
+          verts.array[v*3+2]=Math.sin(t*1.2+verts.array[v*3]*0.4)*0.04*pCO2Flow;
+        }
+        verts.needsUpdate=true;
+      }
+    });
+  });
+
+  // SMOKE drift upward
+  smokeParticles.forEach(sp=>{
+    sp.y+=sp.vy; sp.x+=sp.vx; sp.z+=sp.vz; sp.life+=0.012;
+    if(sp.life>sp.maxLife){sp.life=0; sp.y=18; sp.x=28+(Math.random()-.5)*0.8; sp.z=-26+(Math.random()-.5)*0.8;}
+  });
+
+  pUpdateStats3d();
+  threeRenderer.render(threeScene,threeCamera);
+}
+
+// ─── TAB SWITCHING ─────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('#tab-content > div').forEach(d => d.classList.remove('visible'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('visible');
+  const tabNames = ['overview','process','co2flux','simulator','pond'];
+  document.querySelectorAll('.tab')[tabNames.indexOf(name)].classList.add('active');
+  if(name==='pond'){
+    setTimeout(()=>{
+      if(!threeInit && window.THREE) initThree();
+      else if(!threeInit){
+        const s=document.createElement('script');
+        s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+        s.onload=()=>initThree();
+        document.head.appendChild(s);
+      }
+    },80);
+  }
+}
+
+</script>
+</body>
+</html>
